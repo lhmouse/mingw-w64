@@ -98,7 +98,7 @@ main()
   _ftime(&currSysTime);
 
   abstime.tv_sec = currSysTime.time;
-  abstime.tv_nsec = (long) (1000000ULL * (unsigned long long) currSysTime.millitm);
+  abstime.tv_nsec = (long) (1000000 * (unsigned __int64) currSysTime.millitm);
 
   abstime.tv_sec += 1;
 

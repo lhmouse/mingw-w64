@@ -112,15 +112,15 @@ struct timespec *
 millisecondsFromNow (struct timespec * time, int millisecs)
 {
   struct _timeb currSysTime;
-  int64_t nanosecs, secs;
-  const int64_t NANOSEC_PER_MILLISEC = 1000000;
-  const int64_t NANOSEC_PER_SEC = 1000000000;
+  __int64 nanosecs, secs;
+  const __int64 NANOSEC_PER_MILLISEC = 1000000;
+  const __int64 NANOSEC_PER_SEC = 1000000000;
 
   /* get current system time and add millisecs */
   _ftime(&currSysTime);
 
-  secs = (int64_t)(currSysTime.time) + (millisecs / 1000);
-  nanosecs = ((int64_t) (millisecs%1000 + currSysTime.millitm)) * NANOSEC_PER_MILLISEC;
+  secs = (__int64)(currSysTime.time) + (millisecs / 1000);
+  nanosecs = ((__int64) (millisecs%1000 + currSysTime.millitm)) * NANOSEC_PER_MILLISEC;
   if (nanosecs >= NANOSEC_PER_SEC)
     {
       secs++;

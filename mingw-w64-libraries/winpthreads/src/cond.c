@@ -622,7 +622,7 @@ do_sema_b_release(HANDLE sema, LONG count, pthread_mutex_t *mutex, LONG *val)
 {
   int wc;
   pthread_mutex_lock (mutex);
-  if (((long long) val[0] + (long long) count) > (long long) 0x7fffffffLL)
+  if (((__int64) val[0] + (__int64) count) > (__int64) 0x7fffffff)
   {
     pthread_mutex_unlock (mutex);
     return ERANGE;

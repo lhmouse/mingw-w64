@@ -52,8 +52,6 @@
 
 #define PTW32_THREAD_NULL_ID {NULL,0}
 
-#include <stdint.h>
-
 const char * error_string[] = {
   "ZERO_or_EOK",
   "EPERM",

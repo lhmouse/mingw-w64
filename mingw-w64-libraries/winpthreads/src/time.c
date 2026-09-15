@@ -26,7 +26,6 @@
 
 #include <assert.h>
 #include <errno.h>
-#include <stdint.h>
 #include <time.h>
 
 #define WIN32_LEAN_AND_MEAN
@@ -74,13 +73,13 @@
  * Number of 100ns intervals between the beginning of the Windows epoch
  * (Jan. 1, 1601) and the Unix epoch (Jan. 1, 1970)
  */
-#define DELTA_EPOCH_IN_100NS INT64_C(116444736000000000)
+#define DELTA_EPOCH_IN_100NS 116444736000000000
 
 /**
  * This is the maximum `FILETIME` value that can be passed to
  * `FileTimeToSystemTime`.
  */
-#define FILETIME_TO_SYSTEMTIME_MAX UINT64_C(0x7FFFFFFFFFFFFFFF)
+#define FILETIME_TO_SYSTEMTIME_MAX 0x7FFFFFFFFFFFFFFF
 
 /*******************************************************************************
  * In order to provide the best coverage in terms of backward compatibility
