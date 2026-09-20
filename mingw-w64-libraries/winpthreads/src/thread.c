@@ -883,7 +883,6 @@ __pthread_self_lite (void)
   _pthread_v *t;
   unsigned tlsIndex = winpthreads_tls ();
 
-
   t = (_pthread_v *) TlsGetValue (tlsIndex);
   if (t)
     return t;
@@ -902,14 +901,24 @@ __pthread_self_lite (void)
   t->sched_pol = SCHED_OTHER;
   t->h = NULL; //GetCurrentThread();
   if (!DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &t->h, 0, FALSE, DUPLICATE_SAME_ACCESS))
-    abort ();
+    {
+      if (t->evStart)
+        CloseHandle (t->evStart);
+      push_pthread_mem (t);
+      return NULL;
+    }
   t->sched.sched_priority = GetThreadPriority(t->h);
   t->ended = 0;
   t->thread_noposix = 1;
 
   /* Save for later */
   if (!TlsSetValue(tlsIndex, t))
-    abort ();
+    {
+      CloseHandle (t->h);
+      push_pthread_mem (t);
+      return NULL;
+    }
+
   return t;
 }
 
@@ -1391,6 +1400,9 @@ pthread_create_wrapper (void *args)
   unsigned rslt = 0;
   struct _pthread_v *tv = (struct _pthread_v *)args;
   unsigned tlsIndex = winpthreads_tls ();
+
+  if (tlsIndex == TLS_OUT_OF_INDEXES)
+    _endthreadex (128);
 
   /* POSIX requires the floating-point environment to be inherited from the
      creating thread.  Windows starts every thread with its own defaults

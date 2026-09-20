@@ -387,7 +387,10 @@ static int __cdecl winpthreads_init (void) {
    * Allocate TLS index if not allocated yet.
    */
   if (WinpthreadsImpl.TlsIndex == TLS_OUT_OF_INDEXES) {
-    WinpthreadsImpl.PtrWinpthreadsTls ();
+    unsigned tlsIndex = WinpthreadsImpl.PtrWinpthreadsTls ();
+    if (tlsIndex == TLS_OUT_OF_INDEXES) {
+      return 16; /* _RT_THREAD */
+    }
   }
 
 #ifdef RUNTIME_CHECKS
@@ -510,7 +513,7 @@ static int __cdecl winpthreads_init (void) {
    */
 #if defined(_MSC_VER) && !defined(__clang__) && defined(_DLL)
   if (atexit (winpthreads_fini) != 0) {
-    abort ();
+    return 24; /* _RT_ONEXIT */
   }
 #endif
 
@@ -551,13 +554,6 @@ static unsigned WinpthreadsTlsInit (void) {
     } else {
       TlsFree (tlsIndex);
     }
-  }
-
-  /**
-   * We cannot continue without TLS index.
-   */
-  if (WinpthreadsImpl.TlsIndex == TLS_OUT_OF_INDEXES) {
-    abort ();
   }
 
   return WinpthreadsImpl.TlsIndex;
