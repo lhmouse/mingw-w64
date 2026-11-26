@@ -406,7 +406,7 @@ AS_IF(
     #
     #   "-Wl,-SUBSYSTEM:CONSOLE,major.minor"
     #
-    # because it will separate "major,minor" part, resulting in an error.
+    # because it will separate "major.minor" part (after ','), resulting in an error.
     # A solution is to use -Xlinker option for the check.
     #
     # The /WX switch makes the linker treat warnings as errors; passing invalid
