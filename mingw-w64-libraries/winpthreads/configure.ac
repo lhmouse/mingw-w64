@@ -414,7 +414,7 @@ AS_IF(
     # simply uses the default subsystem version, which is not what we want.
     [winpthreads_subsystem="-Xlinker -WX -Xlinker -SUBSYSTEM:CONSOLE,$subsystem_major.$subsystem_minor"],
 dnl else
-    [winpthreads_subsystem="-Wl,--subsystem,console:$subsystem_major.$subsystem_minor"]
+    [winpthreads_subsystem="-Wl,--subsystem=console:$subsystem_major.$subsystem_minor"]
 )
 
 AS_IF(
