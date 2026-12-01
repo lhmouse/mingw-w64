@@ -67,6 +67,10 @@ static pthread_t idListNextId = 0;
 #endif
 
 #if !defined(_MSC_VER) && (defined(__i386__) || defined(SEH_INLINE_ASM))
+#if defined(__i386__)
+/* We need to make sure that we align the stack to 16 bytes for the sake of SSE */
+__attribute__((force_align_arg_pointer))
+#endif
 static EXCEPTION_DISPOSITION __cdecl
 SetThreadName_SEH (EXCEPTION_RECORD *ExceptionRecord, PVOID EstablisherFrame, CONTEXT *ContextRecord, PVOID DispatcherContext)
 {
