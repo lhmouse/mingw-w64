@@ -461,10 +461,18 @@ void winpthreads_time_init (void) {
    * `ERROR_CALL_NOT_IMPLEMENTED`.
    *
    * On Windows NT 3.1, resolution of the system clock is 15ms.
+   * This is documented in MS Q115232 article. MS SDK documentation contains
+   * wrong information and says 16ms. Correct value 15ms was experimentally
+   * measured during winpthreads development also in the by bytefusion.com:
+   * https://www.bytefusion.com/products/ntm/ptnt/highresolutiontime.htm
    *
    * On Win9x, according to Microsoft documentation, resolution of the system
    * clock is 55ms; this is true for system time as returned by `GetSystemTime*`
    * functions, but not for "windows time" returned by `GetTickCount`.
+   *
+   * On Win32s, resolution of the system clock is 55ms and it applies for
+   * system time as returned by `GetSystemTime*` functions and also for
+   * "windows time" returned by `GetTickCount`.
    *
    * NOTE: we do not use `GetSystemTimeAdjustmentPrecise` as it appears to
    *  return meaningless values when `isTimeAdjustmentDisabled` is `TRUE`.
@@ -500,8 +508,9 @@ void winpthreads_time_init (void) {
    * Note that [386Enh].MinTimeSlice option can also be set on Win32s and
    * DOS-based Windows 3.x systems. However, setting it does not affect
    * resolution of the system timer, which is always ~55ms on those systems.
+   * Hence its resolution is the same as resolution of the system clock.
    */
-  if (WINPTHREADS_PLATFORM_WINNT) {
+  if (!WINPTHREADS_PLATFORM_WIN9X) {
     WinpthreadsTimeImpl.SystemTimer.Resolution = WinpthreadsTimeImpl.SystemClock.Resolution;
 #if WINPTHREADS_WIN9X
   } else {
@@ -742,14 +751,14 @@ static int WinpthreadsTimeImplMonotonicFromTickCount (struct _timespec64 *time, 
     unsigned __int64 tickCount = GetTickCount64 ();
 
     /**
-     * On Windows NT, the system timer resolution is obtained from
+     * On Windows NT and on Win32s, the system timer resolution is obtained from
      * a `FILETIME` value, so we can use it directly in our calculations.
      *
      * On Win9x, we calculate system timer resolution from system settings
      * and PIT frequency, so the resolution may not be exactly representable
      * as a `FILETIME` value.
      */
-    if (WINPTHREADS_PLATFORM_WINNT) {
+    if (!WINPTHREADS_PLATFORM_WIN9X) {
       unsigned __int64 tickCountAsFileTime             = tickCount * POW10_4;
       unsigned __int64 systemTimerResolutionAsFileTime =
         systemTimerResolution.tv_sec * POW10_7 + systemTimerResolution.tv_nsec / 100;
