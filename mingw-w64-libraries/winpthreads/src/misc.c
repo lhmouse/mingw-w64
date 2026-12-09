@@ -341,6 +341,26 @@ static void __cdecl winpthreads_fini (void) {
   }
 }
 
+/* Prevent whole program optimization from discarding the winpthreads_fini_ptr variable. */
+#if defined(_MSC_VER) && !defined(__clang__)
+#ifndef _DLL
+/* msvc: Tell linker to always include the public symbol for winpthreads_fini_ptr variable. */
+/* On x86, symbols are prefixed with an underscore. */
+/* Only code which uses statically linked CRT library supports .CRT$XP* callbacks. */
+#if defined(_M_IX86)
+#pragma comment(linker, "/include:_winpthreads_fini_ptr")
+#else
+#pragma comment(linker, "/include:winpthreads_fini_ptr")
+#endif
+/* Pick the .CRT$XPY location which is the last callback. */
+#pragma section(".CRT$XPY", long, read)
+__declspec(allocate(".CRT$XPY")) const _PVFV winpthreads_fini_ptr = winpthreads_fini;
+#endif
+#else
+/* gcc: Mark winpthreads_fini_ptr variable with used attribute. */
+__attribute__ ((used, section(".CRT$XPY"))) static const _PVFV winpthreads_fini_ptr = winpthreads_fini;
+#endif
+
 static void winpthreads_init (void)
 {
 #if WINPTHREADS_WIN9X
@@ -484,9 +504,16 @@ static void winpthreads_init (void)
   winpthreads_affinity_init ();
   winpthreads_time_init ();
 
+  /**
+   * msvc builds which use non-static DLL version of CRT library
+   * does not support .CRT$XP* callbacks. So the winpthreads_fini
+   * has to be registered at runtime as atexit hook.
+   */
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_DLL)
   if (atexit (winpthreads_fini) != 0) {
     abort ();
   }
+#endif
 }
 
 /* Prevent whole program optimization from discarding the __xc_t variable. */
