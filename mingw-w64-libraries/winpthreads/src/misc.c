@@ -361,8 +361,7 @@ __declspec(allocate(".CRT$XPY")) const _PVFV winpthreads_fini_ptr = winpthreads_
 __attribute__ ((used, section(".CRT$XPY"))) static const _PVFV winpthreads_fini_ptr = winpthreads_fini;
 #endif
 
-static void winpthreads_init (void)
-{
+static int __cdecl winpthreads_init (void) {
 #if WINPTHREADS_WIN9X
   /**
    * Check the platform we are running on.
@@ -514,24 +513,26 @@ static void winpthreads_init (void)
     abort ();
   }
 #endif
+
+  return 0;
 }
 
-/* Prevent whole program optimization from discarding the __xc_t variable. */
+/* Prevent whole program optimization from discarding the winpthreads_init_ptr variable. */
 #if defined(_MSC_VER) && !defined(__clang__)
-/* msvc: Tell linker to always include the public symbol for __xc_t variable. */
+/* msvc: Tell linker to always include the public symbol for winpthreads_init_ptr variable. */
 /* On x86, symbols are prefixed with an underscore. */
 #if defined(_M_IX86)
-#pragma comment(linker, "/include:___xc_t")
+#pragma comment(linker, "/include:_winpthreads_init_ptr")
 #else
-#pragma comment(linker, "/include:__xc_t")
+#pragma comment(linker, "/include:winpthreads_init_ptr")
 #endif
-/* .CRT$XCB to .CRT$XCY is an array of _PVFV pointers.
- * Pick an arbitrary location for our callback. */
-#pragma section(".CRT$XCT", long, read)
-__declspec(allocate(".CRT$XCT")) const _PVFV __xc_t = winpthreads_init;
+/* .CRT$XIB to .CRT$XIY is an array of _PIFV pointers.
+ * Pick the .CRT$XIB location which is the first callback. */
+#pragma section(".CRT$XIB", long, read)
+__declspec(allocate(".CRT$XIB")) const _PIFV winpthreads_init_ptr = winpthreads_init;
 #else
-/* gcc: Mark __xc_t variable with used attribute. */
-__attribute__ ((used, section(".CRT$XCT"))) static const _PVFV __xc_t = winpthreads_init;
+/* gcc: Mark winpthreads_init_ptr variable with used attribute. */
+__attribute__ ((used, section(".CRT$XIB"))) static const _PIFV winpthreads_init_ptr = winpthreads_init;
 #endif
 
 static unsigned WinpthreadsTlsInit (void) {
