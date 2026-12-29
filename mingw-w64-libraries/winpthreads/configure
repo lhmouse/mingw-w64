@@ -14952,7 +14952,7 @@ then :
     #
     #   "-Wl,-SUBSYSTEM:CONSOLE,major.minor"
     #
-    # because it will separate "major,minor" part, resulting in an error.
+    # because it will separate "major.minor" part (after ','), resulting in an error.
     # A solution is to use -Xlinker option for the check.
     #
     # The /WX switch makes the linker treat warnings as errors; passing invalid
@@ -14960,7 +14960,7 @@ then :
     # simply uses the default subsystem version, which is not what we want.
     winpthreads_subsystem="-Xlinker -WX -Xlinker -SUBSYSTEM:CONSOLE,$subsystem_major.$subsystem_minor"
 else case e in #(
-  e)     winpthreads_subsystem="-Wl,--subsystem,console:$subsystem_major.$subsystem_minor"
+  e)     winpthreads_subsystem="-Wl,--subsystem=console:$subsystem_major.$subsystem_minor"
  ;;
 esac
 fi
