@@ -158,7 +158,7 @@ jobs:
           for arch in i686 x86_64 armv7 aarch64 arm64ec; do
             for crt in msvcrt-ansi msvcrt-noansi ucrt ucrtbase; do
               case $crt in
-              msvcrt*) defs="-D__MSVCRT_VERSION__=0x700"; lib=msvcrt-os ;;
+              msvcrt*) defs="-D__MSVCRT_VERSION__=0x600"; lib=msvcrt-os ;;
               ucrt*) defs="-D_UCRT"; lib=$crt ;;
               esac
               case $crt in
